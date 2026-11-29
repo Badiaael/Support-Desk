@@ -10,7 +10,7 @@ public record ClientRequest (
     String name ,
 
     @NotBlank(message = "Email is required")
-    @Email(message = "the main is invalid")
+    @Email(message = "the mail is invalid")
     @Size(max = 255 , message = "Email must not exceed 255 characters!")
     String contactEmail
 ){}
