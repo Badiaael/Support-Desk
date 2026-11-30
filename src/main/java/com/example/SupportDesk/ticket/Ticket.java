@@ -84,5 +84,10 @@ public class Ticket {
     public Instant getDueAt() { return dueAt; }
     public Instant getResolvedAt() { return resolvedAt; }
 
+    //methode pour verifier si une ticket est overdue or not 
+    public boolean isOverdue(Instant now) {
+    boolean open = status != Status.RESOLVED && status != Status.CLOSED;
+    return open && dueAt != null && now.isAfter(dueAt);
+}
 
 }

@@ -11,6 +11,9 @@ import com.example.SupportDesk.shared.error.BusinessValidationException;
 import com.example.SupportDesk.shared.error.NotFoundException;
 import com.example.SupportDesk.ticket.dto.TicketCreateRequest;
 import com.example.SupportDesk.ticket.dto.TicketDetailResponse;
+import org.springframework.data.domain.Pageable;
+import com.example.SupportDesk.ticket.dto.PageResponse;
+import com.example.SupportDesk.ticket.dto.TicketSummaryResponse;
 
 @Service
 public class TicketService {
@@ -51,6 +54,19 @@ public class TicketService {
                     "The impact is required in P1 and P2 priorities");
         }
     }
+
+    @Transactional(readOnly = true)
+    public PageResponse<TicketSummaryResponse> list(
+        Status status, Priority priority, Long clientId, Boolean overdue, Pageable pageable) {
+
+        Instant now = Instant.now();
+        var spec = TicketSpecifications.withFilters(status, priority, clientId, overdue, now);
+
+        return PageResponse.from(
+            ticketRepository.findAll(spec, pageable),
+            ticket -> TicketSummaryResponse.from(ticket, now));
+    }
+
 
     private String blankToNull(String value) {
         return (value == null || value.isBlank()) ? null : value.trim();
