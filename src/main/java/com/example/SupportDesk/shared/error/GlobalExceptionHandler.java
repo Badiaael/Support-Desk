@@ -15,9 +15,28 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import com.example.SupportDesk.ticket.InvalidTransitionException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+
 // GlobalExceptionHandler centralise la gestion des erreurs afin d'éviter de repeter le meme code dans chaque controller
 @RestControllerAdvice //classe qui écoute les exceptions de tous les controleurs et renvoie du JSON
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiError> handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex) {
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(ApiError.of("METHOD_NOT_ALLOWED", "Méthode HTTP non autorisée sur cette ressource"));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiError> handleUnexpected(Exception ex) {
+        log.error("Erreur inattendue", ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiError.of("INTERNAL_ERROR", "Une erreur interne est survenue"));
+    }
+
+
     @ExceptionHandler (MethodArgumentNotValidException.class) //Cette méthode traite l’exception de type X dans ce cas Lancée automatiquement quand un @Valid échoue On construit details : champ → message.
     public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex) { //cette méthode intercepte les erreurs de validation des données envoyée par l'utilisatuer 
         Map<String, String> details = new LinkedHashMap<>();
