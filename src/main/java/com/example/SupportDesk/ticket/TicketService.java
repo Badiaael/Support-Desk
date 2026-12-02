@@ -1,6 +1,8 @@
 package com.example.SupportDesk.ticket;
 
 import java.time.Instant;
+import java.util.List;
+import com.example.SupportDesk.ticket.comment.CommentRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,18 +14,25 @@ import com.example.SupportDesk.shared.error.NotFoundException;
 import com.example.SupportDesk.ticket.dto.TicketCreateRequest;
 import com.example.SupportDesk.ticket.dto.TicketDetailResponse;
 import org.springframework.data.domain.Pageable;
+
+import com.example.SupportDesk.ticket.comment.Comment;
+import com.example.SupportDesk.ticket.comment.dto.CommentRequest;
+import com.example.SupportDesk.ticket.comment.dto.CommentResponse;
 import com.example.SupportDesk.ticket.dto.PageResponse;
 import com.example.SupportDesk.ticket.dto.TicketSummaryResponse;
+
 
 @Service
 public class TicketService {
 
     private final TicketRepository ticketRepository;
     private final ClientRepository clientRepository;
+    private final CommentRepository commentRepository;
 
-    public TicketService(TicketRepository ticketRepository, ClientRepository clientRepository) {
+    public TicketService(TicketRepository ticketRepository, ClientRepository clientRepository, CommentRepository commentRepository) {
         this.ticketRepository = ticketRepository;
         this.clientRepository = clientRepository;
+        this.commentRepository = commentRepository;
     }
 
     @Transactional
@@ -42,7 +51,7 @@ public class TicketService {
                 request.priority(),
                 Instant.now());
 
-        return TicketDetailResponse.from(ticketRepository.save(ticket));
+        return TicketDetailResponse.from(ticketRepository.save(ticket), List.of());
     }
 
     private void checkImpactRule(TicketCreateRequest request) {
@@ -78,11 +87,18 @@ public class TicketService {
     public TicketDetailResponse changeStatus(Long id ,Status target){
         Ticket ticket = ticketRepository.findById(id).orElseThrow(() -> new NotFoundException("Ticket not found : " + id));
         ticket.changeStatus(target, Instant.now());
-        return TicketDetailResponse.from(ticket);
+        return TicketDetailResponse.from(ticket,commentRepository.findByTicketIdOrderByCreatedAtAscIdAsc(ticket.getId()));
     }
 
     @Transactional(readOnly = true)
-    public TicketDetailResponse getById(Long id) {
-        return ticketRepository.findById(id).map(TicketDetailResponse::from).orElseThrow(() -> new NotFoundException("Ticket not found : " + id));
+    public TicketDetailResponse getById(Long id) {Ticket ticket = ticketRepository.findById(id).orElseThrow(() -> new NotFoundException("Ticket introuvable : " + id));
+        return TicketDetailResponse.from(ticket,commentRepository.findByTicketIdOrderByCreatedAtAscIdAsc(id));
     }
+
+    @Transactional
+    public CommentResponse addComment(Long ticketId, CommentRequest request) {
+        Ticket ticket = ticketRepository.findById(ticketId).orElseThrow(() -> new NotFoundException("Ticket introuvable : " + ticketId));
+        Comment comment = new Comment(ticket,request.author().trim(),request.body().trim(),Instant.now());
+        return CommentResponse.from(commentRepository.save(comment));
+}
 }

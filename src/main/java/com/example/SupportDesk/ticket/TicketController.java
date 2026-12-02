@@ -17,6 +17,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import com.example.SupportDesk.ticket.comment.dto.CommentRequest;
+import com.example.SupportDesk.ticket.comment.dto.CommentResponse;
 import com.example.SupportDesk.ticket.dto.PageResponse;
 import com.example.SupportDesk.ticket.dto.TicketSummaryResponse;
 import com.example.SupportDesk.ticket.dto.StatusChangeRequest;
@@ -56,5 +59,11 @@ public class TicketController {
     @PatchMapping("/{id}/status")
     public TicketDetailResponse changeStatus(@PathVariable Long id, @Valid @RequestBody StatusChangeRequest request) {
         return ticketService.changeStatus(id, request.status());
+    }
+
+    @PostMapping("/{id}/comments")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CommentResponse addComment(@PathVariable Long id,@Valid @RequestBody CommentRequest request) {
+        return ticketService.addComment(id, request);
     }
 }
