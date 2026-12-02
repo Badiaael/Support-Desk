@@ -5,6 +5,9 @@ import java.time.Instant;
 import com.example.SupportDesk.ticket.Priority;
 import com.example.SupportDesk.ticket.Status;
 import com.example.SupportDesk.ticket.Ticket;
+import java.util.List;
+import com.example.SupportDesk.ticket.comment.Comment;
+import com.example.SupportDesk.ticket.comment.dto.CommentResponse;
 
 public record TicketDetailResponse (
     Long id,
@@ -20,10 +23,12 @@ public record TicketDetailResponse (
     Instant createdAt,
     Instant dueAt,
     Instant resolvedAt,
-    java.util.Set<Status> allowedTransitions
+    java.util.Set<Status> allowedTransitions,
+    List<CommentResponse> comments
         
 ){
-    public static TicketDetailResponse from(Ticket t){
+    public static TicketDetailResponse from(
+            Ticket t, List<Comment> comments) {
         return new TicketDetailResponse(
             t.getId(),
             t.getClient().getId(),
@@ -38,6 +43,7 @@ public record TicketDetailResponse (
             t.getCreatedAt(),
             t.getDueAt(),
             t.getResolvedAt(),
-            t.getStatus().allowedTargets());
+            t.getStatus().allowedTargets(),
+            comments.stream().map(CommentResponse::from).toList());
     }
 }
