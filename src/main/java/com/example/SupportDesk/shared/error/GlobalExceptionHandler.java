@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import com.example.SupportDesk.ticket.InvalidTransitionException;
+
 // GlobalExceptionHandler centralise la gestion des erreurs afin d'éviter de repeter le meme code dans chaque controller
 @RestControllerAdvice //classe qui écoute les exceptions de tous les controleurs et renvoie du JSON
 public class GlobalExceptionHandler {
@@ -20,7 +22,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex) { //cette méthode intercepte les erreurs de validation des données envoyée par l'utilisatuer 
         Map<String, String> details = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(e -> details.putIfAbsent(e.getField(), e.getDefaultMessage()));
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiError("VALIDATION_ERROR", "invalid informations", details));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiError("VALIDATION_ERROR", "invalid informations", details));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -49,14 +51,19 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiError("VALIDATION_ERROR", "invalid parameter",Map.of(ex.getName(), "unaccepted value : " + ex.getValue())));
-}
+    public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiError("VALIDATION_ERROR", "invalid parameter",Map.of(ex.getName(), "unaccepted value : " + ex.getValue())));
+    }
 
-@ExceptionHandler(PropertyReferenceException.class)
-public ResponseEntity<ApiError> handleUnknownSort(PropertyReferenceException ex) {
-    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiError("VALIDATION_ERROR", "Invalid sort",Map.of("sort", "Unknown sort field: " + ex.getPropertyName())));
-}
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<ApiError> handleUnknownSort(PropertyReferenceException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiError("VALIDATION_ERROR", "Invalid sort",Map.of("sort", "Unknown sort field: " + ex.getPropertyName())));
+    }
+
+    @ExceptionHandler(InvalidTransitionException.class)
+    public ResponseEntity<ApiError> handleInvalidTransition(InvalidTransitionException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of("INVALID_TRANSITION", ex.getMessage()));
+    }
 }
 
 

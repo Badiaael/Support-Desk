@@ -2,6 +2,8 @@ package com.example.SupportDesk.ticket;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -17,6 +19,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.example.SupportDesk.ticket.dto.PageResponse;
 import com.example.SupportDesk.ticket.dto.TicketSummaryResponse;
+import com.example.SupportDesk.ticket.dto.StatusChangeRequest;
+
+
 
 @RestController 
 @RequestMapping("/api/tickets")
@@ -41,5 +46,15 @@ public class TicketController {
         @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
         Pageable pageable) {
             return ticketService.list(status, priority, clientId, overdue, pageable);
+    }
+
+    @GetMapping("{id}")
+    public TicketDetailResponse get(@RequestParam Long id) {
+        return ticketService.getById(id);
+    }
+    
+    @PatchMapping("/{id}/status")
+    public TicketDetailResponse changeStatus(@PathVariable Long id, @Valid @RequestBody StatusChangeRequest request) {
+        return ticketService.changeStatus(id, request.status());
     }
 }

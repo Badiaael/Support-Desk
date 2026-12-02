@@ -86,8 +86,21 @@ public class Ticket {
 
     //methode pour verifier si une ticket est overdue or not 
     public boolean isOverdue(Instant now) {
-    boolean open = status != Status.RESOLVED && status != Status.CLOSED;
-    return open && dueAt != null && now.isAfter(dueAt);
-}
+        boolean open = status != Status.RESOLVED && status != Status.CLOSED;
+        return open && dueAt != null && now.isAfter(dueAt);
+    }
+
+    public void changeStatus(Status target , Instant now){
+        if(!status.canTransitionTo(target)){
+            throw new InvalidTransitionException(status, target);
+        }
+        if(target == Status.RESOLVED){
+            this.resolvedAt = now ;
+        }else if (status == Status.RESOLVED && target == Status.IN_PROGRESS){
+            this.resolvedAt = null;
+        }
+
+        this.status = target ;
+    }
 
 }

@@ -71,6 +71,18 @@ public class TicketService {
     private String blankToNull(String value) {
         return (value == null || value.isBlank()) ? null : value.trim();
     } //Cette méthode permet de nettoyer les chaines de caractères facultatives
-//Elle utilise un opérateur appelé opérateur ternaire
-//Sa structure générale est : condition ? valeur_si_vrai : valeur_si_faux;
+    //Elle utilise un opérateur appelé opérateur ternaire
+    //Sa structure générale est : condition ? valeur_si_vrai : valeur_si_faux;
+
+    @Transactional
+    public TicketDetailResponse changeStatus(Long id ,Status target){
+        Ticket ticket = ticketRepository.findById(id).orElseThrow(() -> new NotFoundException("Ticket not found : " + id));
+        ticket.changeStatus(target, Instant.now());
+        return TicketDetailResponse.from(ticket);
+    }
+
+    @Transactional(readOnly = true)
+    public TicketDetailResponse getById(Long id) {
+        return ticketRepository.findById(id).map(TicketDetailResponse::from).orElseThrow(() -> new NotFoundException("Ticket not found : " + id));
+    }
 }
