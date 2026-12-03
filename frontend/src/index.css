@@ -122,3 +122,47 @@ tr.overdue td {
     align-items: stretch;
   }
 }
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-header nav {
+  display: flex;
+  gap: 16px;
+}
+
+.ticket-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 640px;
+  background: #fff;
+  padding: 16px;
+  border-radius: 6px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+
+.field input,
+.field select,
+.field textarea {
+  padding: 8px;
+  font: inherit;
+  border: 1px solid #c5cad3;
+  border-radius: 4px;
+  width: 100%;
+}
+
+.field-error {
+  color: #8a1c1c;
+  font-size: 0.82rem;
+}

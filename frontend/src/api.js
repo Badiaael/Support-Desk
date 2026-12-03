@@ -1,18 +1,20 @@
-async function request(url){
-    const response = await fetch(url)
-    if(!response.ok){
-        let body = null
-        try{
-            body = await response.json()
-        }catch{
-            //réponse sans JSON : on garde le code http
-        }
-        const error = new Error(body?.message ?? 'Erreur HTTP ' + response.status)
-        error.status = response.status
-        error.details = body?.details ?? {}
-        throw error
+async function request(url, options) {
+  const response = await fetch(url, options)
+
+  if (!response.ok) {
+    let body = null
+    try {
+      body = await response.json()
+    } catch {
+      // réponse sans JSON
     }
-    return response.json()
+    const error = new Error(body?.message ?? 'Erreur HTTP ' + response.status)
+    error.status = response.status
+    error.details = body?.details ?? {}
+    throw error
+  }
+
+  return response.json()
 }
 
 export function listClients() {
@@ -32,4 +34,16 @@ export function listTickets({filters , page , size , sort}){
     params.set('sort', sort)
 
     return request('/api/tickets?' + params.toString())
+}
+
+export function createTicket(payload) {
+  return request('/api/tickets', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+}
+
+export function getTicket(id) {
+  return request('/api/tickets/' + id)
 }
