@@ -6,7 +6,7 @@ async function request(url, options) {
     try {
       body = await response.json()
     } catch {
-      // réponse sans JSON
+      // réponse sans JSON : on garde le code HTTP
     }
     const error = new Error(body?.message ?? 'Erreur HTTP ' + response.status)
     error.status = response.status
@@ -18,22 +18,26 @@ async function request(url, options) {
 }
 
 export function listClients() {
-    return request('/api/clients')
+  return request('/api/clients')
 }
 
-export function listTickets({filters , page , size , sort}){
-    const params = new URLSearchParams() // un objet qui permet de construire les paramètres d'une URL
+export function listTickets({ filters, page, size, sort }) {
+  const params = new URLSearchParams()
 
-    if (filters.status) params.set('status', filters.status)
-    if (filters.priority) params.set('priority', filters.priority)
-    if (filters.clientId) params.set('clientId', filters.clientId)
-    if (filters.overdue) params.set('overdue', 'true')
+  if (filters.status) params.set('status', filters.status)
+  if (filters.priority) params.set('priority', filters.priority)
+  if (filters.clientId) params.set('clientId', filters.clientId)
+  if (filters.overdue) params.set('overdue', 'true')
 
-    params.set('page', page)
-    params.set('size', size)
-    params.set('sort', sort)
+  params.set('page', page)
+  params.set('size', size)
+  params.set('sort', sort)
 
-    return request('/api/tickets?' + params.toString())
+  return request('/api/tickets?' + params.toString())
+}
+
+export function getTicket(id) {
+  return request('/api/tickets/' + id)
 }
 
 export function createTicket(payload) {
@@ -44,6 +48,18 @@ export function createTicket(payload) {
   })
 }
 
-export function getTicket(id) {
-  return request('/api/tickets/' + id)
+export function changeStatus(id, status) {
+  return request('/api/tickets/' + id + '/status', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  })
+}
+
+export function addComment(id, payload) {
+  return request('/api/tickets/' + id + '/comments', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
 }

@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import TicketListPage from './pages/TicketListPage'
 import TicketCreatePage from './pages/TicketCreatePage'
+import TicketDetailPage from './pages/TicketDetailPage'
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
       <Routes>
         <Route path="/" element={<TicketListPage />} />
         <Route path="/tickets/new" element={<TicketCreatePage />} />
+        <Route path="/tickets/:id" element={<TicketDetailPage />} />
       </Routes>
     </main>
   )
