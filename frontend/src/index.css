@@ -234,3 +234,19 @@ tr.overdue td {
   color: #8a1c1c;
   font-size: 0.82rem;
 }
+
+.report-table {
+  min-width: 0;
+  max-width: 520px;
+}
+
+.report-table th {
+  width: 60%;
+  background: #fff;
+  font-weight: 600;
+}
+
+.report-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
