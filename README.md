@@ -1,17 +1,17 @@
-1. Support Desk
+# 1. Support Desk
 
 A web application that helps with the management of technical problems tickets:
 
 A client reports a problem, a technician handles it, and a monthly report summarizes the activity.
 
-2. Features
+# 2. Features
 Create a ticket (client, application, title, description, priority P1 to P4)
 List tickets, filter by status, priority and client, and spot overdue tickets
 Open a ticket and add comments
 Move a ticket through the status workflow
 Create and list clients (API only; the UI uses a drop-down list)
 Monthly report per client
-3. technologies
+# 3. technologies
 Java 21
 Spring Boot
 Maven
@@ -20,7 +20,7 @@ Node.js
 PostgreSQL
 Flyway
 Python
-4. Getting started
+# 4. Getting started
 
 Prerequisites: Java 21, Maven, PostgreSQL 16+ (with psql), Node.js LTS, Python 3, Git
 
@@ -56,11 +56,11 @@ npm run dev
 
 Open http://localhost:5173
 
-5. Sprints
+# 5. Sprints
 Sprint 1: squelette, base de données (Flyway), API clients, données de test, squelette React
 Sprint 2: tickets, workflow des statuts, commentaires, tests
 Sprint 3: écrans React, rapport mensuel, documentation
-6. Business logic rules
+# 6. Business logic rules
 
 Properties:
 
@@ -91,6 +91,6 @@ Priority and title cannot change after creation.
 Tickets cannot be deleted (they are closed). Comments cannot be edited.
 All errors share the same JSON format: code, message and per-field details.
 A ticket is overdue if its due date has passed and it is neither RESOLVED nor CLOSED.
-7. Tests Unitaire
+# 7. Tests Unitaire
 bash
 mvn test "-Dtest=PriorityTest,StatusTest,TicketStatusTest,CommentTest,TicketServiceTest,MonthlyReportCalculatorTest"
