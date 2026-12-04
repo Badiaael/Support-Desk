@@ -63,3 +63,8 @@ export function addComment(id, payload) {
     body: JSON.stringify(payload),
   })
 }
+
+export function getMonthlyReport(clientId, month) {
+  const params = new URLSearchParams({ clientId, month })
+  return request('/api/reports/monthly?' + params.toString())
+}
