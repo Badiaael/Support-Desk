@@ -24,7 +24,8 @@ public record TicketDetailResponse (
     Instant dueAt,
     Instant resolvedAt,
     java.util.Set<Status> allowedTransitions,
-    List<CommentResponse> comments
+    List<CommentResponse> comments,
+    boolean overdue
         
 ){
     public static TicketDetailResponse from(
@@ -44,6 +45,7 @@ public record TicketDetailResponse (
             t.getDueAt(),
             t.getResolvedAt(),
             t.getStatus().allowedTargets(),
-            comments.stream().map(CommentResponse::from).toList());
+            comments.stream().map(CommentResponse::from).toList(),
+            t.isOverdue(Instant.now()));
     }
 }

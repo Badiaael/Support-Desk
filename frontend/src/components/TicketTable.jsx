@@ -1,16 +1,9 @@
+import { Link } from 'react-router-dom'
 import { PriorityBadge, StatusBadge } from './Badge'
-
-const dateFormat = new Intl.DateTimeFormat('fr-FR', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-})
-
-function formatDate(isoString) {
-    return isoString ? dateFormat.format(new Date(isoString)) : '-'
-}
+import { formatDate } from '../format'
 
 export default function TicketTable({ tickets }) {
-    return (
+  return (
     <div className="table-wrapper">
       <table>
         <thead>
@@ -29,7 +22,7 @@ export default function TicketTable({ tickets }) {
           {tickets.map((ticket) => (
             <tr key={ticket.id} className={ticket.overdue ? 'overdue' : ''}>
               <td>{ticket.id}</td>
-              <td>{ticket.title}</td>
+              <td><Link to={'/tickets/' + ticket.id}>{ticket.title}</Link></td>
               <td>{ticket.clientName}</td>
               <td>{ticket.application}</td>
               <td><PriorityBadge priority={ticket.priority} /></td>

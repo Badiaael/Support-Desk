@@ -26,6 +26,7 @@ import com.example.SupportDesk.ticket.dto.StatusChangeRequest;
 
 
 
+
 @RestController 
 @RequestMapping("/api/tickets")
 public class TicketController {
@@ -51,8 +52,8 @@ public class TicketController {
             return ticketService.list(status, priority, clientId, overdue, pageable);
     }
 
-    @GetMapping("{id}")
-    public TicketDetailResponse get(@RequestParam Long id) {
+    @GetMapping("/{id}")
+    public TicketDetailResponse get(@PathVariable Long id) {
         return ticketService.getById(id);
     }
     
