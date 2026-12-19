@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { listClients, listTickets } from '../api'
+import { useAuth } from '../AuthContext'
 import TicketFilters from '../components/TicketFilters'
 import TicketTable from '../components/TicketTable'
 
@@ -7,54 +8,57 @@ const PAGE_SIZE = 10
 const EMPTY_FILTERS = { status: '', priority: '', clientId: '', overdue: false }
 
 export default function TicketListPage() {
-    const [filters, setFilters] = useState(EMPTY_FILTERS)
-    const [sort, setSort] = useState('createdAt,desc')
-    const [page, setPage] = useState(0)
-    const [clients, setClients] = useState([])
-    const [data, setData] = useState(null)
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState(null)
+  const { user, isClient } = useAuth()
 
-    useEffect(() => {
-        listClients()
-            .then(setClients)
-            .catch(() => setClients([]))
-        },[])
+  const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const [sort, setSort] = useState('createdAt,desc')
+  const [page, setPage] = useState(0)
+  const [clients, setClients] = useState([])
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
-    useEffect(() => {
-        let cancelled = false
-        setLoading(true)
-        setError(null)
+  useEffect(() => {
+    if (isClient) return
+    listClients()
+      .then(setClients)
+      .catch(() => setClients([]))
+  }, [isClient])
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    setError(null)
 
     listTickets({ filters, page, size: PAGE_SIZE, sort })
-        .then((result) => {
-            if (!cancelled) setData(result)
-        })
-        .catch((err) => {
-            if (!cancelled) setError(err.message)
-        })
-        .finally(() => {
-            if (!cancelled) setLoading(false)
-        })
+      .then((result) => {
+        if (!cancelled) setData(result)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message)
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
 
     return () => {
-        cancelled = true
+      cancelled = true
     }
-    }, [filters, sort, page])
+  }, [filters, sort, page])
 
-    function handleFiltersChange(newFilters) {
-        setFilters(newFilters)
-        setPage(0)
-    }
+  function handleFiltersChange(newFilters) {
+    setFilters(newFilters)
+    setPage(0)
+  }
 
-    function handleSortChange(newSort) {
-        setSort(newSort)
-        setPage(0)
-    }
+  function handleSortChange(newSort) {
+    setSort(newSort)
+    setPage(0)
+  }
 
-    return (
+  return (
     <section>
-      <h2>Tickets</h2>
+      <h2>{isClient ? 'Tickets de ' + user.clientName : 'Tickets'}</h2>
 
       <TicketFilters
         filters={filters}
