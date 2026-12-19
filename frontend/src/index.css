@@ -250,3 +250,9 @@ tr.overdue td {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+.app-header nav { align-items: center; flex-wrap: wrap; }
+.user-info { color: #5b6472; font-size: 0.85rem; }
+
+.inline-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.message.success { color: #1b5e20; background: #e8f5e9; padding: 8px 12px; border-radius: 6px; }

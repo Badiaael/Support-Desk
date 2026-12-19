@@ -4,7 +4,7 @@ import { addComment, changeStatus, getTicket } from '../api'
 import { PriorityBadge, STATUS_LABELS, StatusBadge } from '../components/Badge'
 import { formatDate } from '../format'
 
-const EMPTY_COMMENT = { author: '', body: '' }
+const EMPTY_COMMENT = { body: '' }
 
 export default function TicketDetailPage() {
   const { id } = useParams()
@@ -47,8 +47,7 @@ export default function TicketDetailPage() {
     setStatusBusy(true)
     setStatusError(null)
     try {
-      const updated = await changeStatus(id, target)
-      setTicket(updated)
+      setTicket(await changeStatus(id, target))
     } catch (err) {
       setStatusError(err.message)
     } finally {
@@ -71,6 +70,11 @@ export default function TicketDetailPage() {
     } finally {
       setCommentBusy(false)
     }
+  }
+
+  function transitionLabel(target) {
+    if (ticket.status === 'RESOLVED' && target === 'IN_PROGRESS') return 'Rouvrir le ticket'
+    return 'Passer à : ' + (STATUS_LABELS[target] ?? target)
   }
 
   if (loading) return <p className="message">Chargement…</p>
@@ -121,18 +125,14 @@ export default function TicketDetailPage() {
         </>
       )}
 
-      <h3>Changer le statut</h3>
+      <h3>Statut</h3>
       {ticket.allowedTransitions.length === 0 ? (
-        <p className="message">Ce ticket est clos : aucun changement possible.</p>
+        <p className="message">Aucun changement de statut disponible pour vous sur ce ticket.</p>
       ) : (
         <div className="status-actions">
           {ticket.allowedTransitions.map((target) => (
-            <button
-              key={target}
-              disabled={statusBusy}
-              onClick={() => handleStatusChange(target)}
-            >
-              Passer à : {STATUS_LABELS[target] ?? target}
+            <button key={target} disabled={statusBusy} onClick={() => handleStatusChange(target)}>
+              {transitionLabel(target)}
             </button>
           ))}
         </div>
@@ -153,20 +153,11 @@ export default function TicketDetailPage() {
 
       <form onSubmit={handleCommentSubmit} className="ticket-form" noValidate>
         <label className="field">
-          <span>Auteur</span>
-          <input
-            value={comment.author}
-            onChange={(e) => setComment({ ...comment, author: e.target.value })}
-          />
-          {commentErrors.author && <span className="field-error" role="alert">{commentErrors.author}</span>}
-        </label>
-
-        <label className="field">
           <span>Commentaire (1 à 2 000 caractères)</span>
           <textarea
             rows="3"
             value={comment.body}
-            onChange={(e) => setComment({ ...comment, body: e.target.value })}
+            onChange={(e) => setComment({ body: e.target.value })}
           />
           {commentErrors.body && <span className="field-error" role="alert">{commentErrors.body}</span>}
         </label>
